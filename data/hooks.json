@@ -1,0 +1,116 @@
+[
+  {
+    "slug": "claude-code-hooks-mastery",
+    "name": "Claude Code Hooks Mastery",
+    "category": "Session & Workflow",
+    "description": "Reference implementation covering the full hook lifecycle, with each handler as a standalone UV single-file Python script.",
+    "repo": "disler/claude-code-hooks-mastery",
+    "kind": "hook",
+    "events": [
+      "SessionStart",
+      "UserPromptSubmit",
+      "PreToolUse",
+      "PostToolUse",
+      "SubagentStop",
+      "Stop",
+      "PreCompact",
+      "SessionEnd"
+    ]
+  },
+  {
+    "slug": "multi-agent-observability",
+    "name": "Multi-Agent Observability",
+    "category": "Observability",
+    "description": "Streams every hook event to a live dashboard, so you can watch concurrent agents work in real time.",
+    "repo": "disler/claude-code-hooks-multi-agent-observability",
+    "kind": "hook",
+    "events": [
+      "SessionStart",
+      "UserPromptSubmit",
+      "PreToolUse",
+      "PostToolUse",
+      "SubagentStop",
+      "Stop",
+      "PreCompact",
+      "SessionEnd"
+    ]
+  },
+  {
+    "slug": "dwarvesf-claude-guardrails",
+    "name": "Claude Guardrails",
+    "category": "Security & Guardrails",
+    "description": "Hardened security config: permission deny rules, shell hooks, and prompt-injection defense in full and lite variants.",
+    "repo": "dwarvesf/claude-guardrails",
+    "kind": "hook",
+    "events": ["UserPromptSubmit", "PreToolUse", "PostToolUse"]
+  },
+  {
+    "slug": "rulebricks-guardrails",
+    "name": "Tool Call Guardrails",
+    "category": "Security & Guardrails",
+    "description": "Real-time guardrails that inspect tool calls before they run and block the dangerous ones.",
+    "repo": "rulebricks/claude-code-guardrails",
+    "kind": "hook",
+    "events": ["PreToolUse"]
+  },
+  {
+    "slug": "bash-command-decomposer",
+    "name": "Bash Command Decomposer",
+    "category": "Security & Guardrails",
+    "description": "Splits compound bash commands apart and checks each sub-command against your allow and deny patterns.",
+    "repo": "liberzon/claude-hooks",
+    "kind": "hook",
+    "events": ["PreToolUse"]
+  },
+  {
+    "slug": "granular-permissions-hook",
+    "name": "Granular Permissions Hook",
+    "category": "Security & Guardrails",
+    "description": "A PreToolUse hook that adds fine-grained permission control driven by a TOML policy file.",
+    "repo": "panuhorsmalahti/claude-code-permissions-hook",
+    "kind": "hook",
+    "events": ["PreToolUse"]
+  },
+  {
+    "slug": "git-checkpoint-guardrails",
+    "name": "Git Checkpoint Guardrails",
+    "category": "Git & Version Control",
+    "description": "Prevents accidental code loss with branch protection, automatic checkpointing, and safe commit squashing.",
+    "repo": "wangbooth/Claude-Code-Guardrails",
+    "kind": "hook",
+    "events": ["PreToolUse", "PostToolUse", "Stop"]
+  },
+  {
+    "slug": "hook-sound-alerts",
+    "name": "Hook Sound Alerts",
+    "category": "Notifications & Sound",
+    "description": "Cross-platform audio alerts when Claude needs your attention, finishes a task, or a subagent completes.",
+    "repo": "pascalporedda/awesome-claude-code",
+    "kind": "hook",
+    "events": ["Notification", "SubagentStop", "Stop"]
+  },
+  {
+    "slug": "awesome-claude-code-hooks",
+    "name": "Awesome Claude Code Hooks",
+    "category": "Session & Workflow",
+    "description": "A curated index of community hooks for event-driven automation, sorted into fourteen categories.",
+    "repo": "ithiria894/awesome-claude-code-hooks",
+    "kind": "collection"
+  },
+  {
+    "slug": "awesome-claude-code-toolkit",
+    "name": "Awesome Claude Code Toolkit",
+    "category": "Session & Workflow",
+    "description": "A large toolkit bundling roughly twenty hooks alongside agents, skills, commands, and plugins.",
+    "repo": "rohitg00/awesome-claude-code-toolkit",
+    "kind": "collection"
+  },
+  {
+    "slug": "awesome-claude-code",
+    "name": "Awesome Claude Code",
+    "category": "Session & Workflow",
+    "description": "The canonical hand-picked resource list for Claude Code, including a well-maintained hooks section.",
+    "repo": "hesreallyhim/awesome-claude-code",
+    "kind": "collection"
+  }
+]
