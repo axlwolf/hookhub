@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v afplay >/dev/null 2>&1 && afplay \"$CLAUDE_PROJECT_DIR/public/ulala.wav\" >/dev/null 2>&1 || true",
+            "timeout": 10,
+            "statusMessage": "ulala"
+          }
+        ]
+      }
+    ]
+  }
+}
