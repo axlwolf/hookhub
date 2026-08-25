@@ -23,3 +23,305 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* ── Rainy hero ──────────────────────────────────────────────────────────────
+   A decorative, pure-CSS rain scene: no JS, no images. Each layer is a field of
+   vertical gradient bands, masked into soft-tipped streaks and translated by
+   exactly one mask period so the loop is seamless. Only `translate` animates,
+   which keeps the whole scene on the compositor thread.
+
+   Two details matter for it to read as rain rather than as a barcode:
+   - The column spacings are mutually non-harmonic (17/23/31/43/67), so layers
+     never line up into reinforced stripes.
+   - Each layer carries its own mask phase, so the row where streaks begin
+     differs per layer instead of banding across the scene.
+   ------------------------------------------------------------------------- */
+
+/* Gradient interpolation space, applied only where supported. The preamble
+   before the variable is non-empty, so older browsers still parse the rule. */
+:root {
+  --in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+.rain-scene {
+  /* Where the scene dissolves into the page below — matches the grid section. */
+  --rain-fade-to: #fafafa;
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(140% 90% at 50% -10%, #1d3049 0%, transparent 58%),
+    linear-gradient(to bottom var(--in-oklab), #0c1826 0%, #0a1420 52%, #05090f 100%);
+  view-timeline: --rain-scene;
+}
+
+@media (prefers-color-scheme: dark) {
+  .rain-scene {
+    --rain-fade-to: #000000;
+  }
+}
+
+/* Holds the whole rain stack. The tilt lives here rather than on the layers:
+   a child's `translate` resolves in this rotated space, so the streaks fall
+   along their own slant while each layer's loop stays exact. */
+.rain-parallax {
+  position: absolute;
+  inset: -30%;
+  rotate: 9deg;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: view()) {
+  .rain-parallax {
+    animation: rain-drift linear both;
+    animation-timeline: --rain-scene;
+  }
+}
+
+@keyframes rain-drift {
+  from {
+    translate: 0 -4%;
+  }
+  to {
+    translate: 0 8%;
+  }
+}
+
+.rain-layer {
+  position: absolute;
+  inset-inline: 0;
+  /* Overshoot the box so a falling layer never reveals its own edge. */
+  top: -100%;
+  bottom: -100%;
+  /* Vertical bands are translation-invariant on Y, so the loop cannot seam. */
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(var(--rain-gap) - var(--rain-width)),
+    var(--rain-color) calc(var(--rain-gap) - var(--rain-width)) var(--rain-gap)
+  );
+  /* Soft head and tail turn each band into a falling streak rather than a dash. */
+  mask-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    #000 calc(var(--rain-dash) * 0.55),
+    transparent var(--rain-dash),
+    transparent var(--rain-period)
+  );
+  mask-position: 0 var(--rain-phase);
+  animation: rain-fall var(--rain-speed) linear infinite;
+}
+
+/* One period of travel == one period of mask: the seam never lands on screen. */
+@keyframes rain-fall {
+  to {
+    translate: 0 var(--rain-period);
+  }
+}
+
+.rain-layer--1 {
+  --rain-gap: 17px;
+  --rain-width: 1px;
+  --rain-dash: 14px;
+  --rain-period: 178px;
+  --rain-phase: 0px;
+  --rain-color: rgb(186 230 253 / 0.1);
+  --rain-speed: 1.25s;
+}
+
+.rain-layer--2 {
+  --rain-gap: 23px;
+  --rain-width: 1px;
+  --rain-dash: 19px;
+  --rain-period: 233px;
+  --rain-phase: 61px;
+  --rain-color: rgb(203 236 254 / 0.13);
+  --rain-speed: 0.95s;
+}
+
+.rain-layer--3 {
+  --rain-gap: 31px;
+  --rain-width: 1px;
+  --rain-dash: 25px;
+  --rain-period: 307px;
+  --rain-phase: 137px;
+  --rain-color: rgb(224 242 254 / 0.17);
+  --rain-speed: 0.72s;
+}
+
+.rain-layer--4 {
+  --rain-gap: 43px;
+  --rain-width: 1px;
+  --rain-dash: 33px;
+  --rain-period: 389px;
+  --rain-phase: 214px;
+  --rain-color: rgb(236 248 255 / 0.21);
+  --rain-speed: 0.55s;
+}
+
+.rain-layer--5 {
+  --rain-gap: 67px;
+  --rain-width: 2px;
+  --rain-dash: 44px;
+  --rain-period: 487px;
+  --rain-phase: 43px;
+  --rain-color: rgb(244 251 255 / 0.26);
+  --rain-speed: 0.42s;
+}
+
+/* Slow haze crossing the sky, so the scene is never perfectly static. */
+.rain-haze {
+  position: absolute;
+  inset: -20% -40%;
+  background: radial-gradient(
+    50% 60% at 35% 30%,
+    rgb(148 197 255 / 0.14),
+    transparent 70%
+  );
+  animation: rain-haze 34s ease-in-out infinite alternate;
+}
+
+@keyframes rain-haze {
+  to {
+    translate: 22% 4%;
+  }
+}
+
+/* Cold bloom behind the headline. */
+.rain-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    62% 48% at 50% 6%,
+    rgb(125 211 252 / 0.18),
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Dissolves the scene into whichever background the page uses below it. */
+.rain-mist {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 42%;
+  background: linear-gradient(
+    to top var(--in-oklab),
+    var(--rain-fade-to) 0%,
+    color-mix(in oklab, var(--rain-fade-to), transparent 55%) 42%,
+    transparent 100%
+  );
+}
+
+/* Motion here is purely decorative, so it is dropped rather than shortened —
+   the rain texture, tilt, depth and gradients all survive. */
+@media (prefers-reduced-motion: reduce) {
+  .rain-layer,
+  .rain-haze,
+  .rain-parallax {
+    animation: none;
+  }
+}
+
+/* Anchor jumps from the hero glide, unless the visitor asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ── FAQ accordion ───────────────────────────────────────────────────────────
+   The disclosure behaviour is entirely native `<details>`; everything here is
+   presentation. The open/close easing is progressive enhancement — where
+   `::details-content` or `interpolate-size` is missing, the panel simply snaps
+   open, which is the normal `<details>` behaviour anyway.
+   ------------------------------------------------------------------------- */
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-marker {
+  transition: rotate 0.25s ease;
+}
+
+.faq-item[open] .faq-marker {
+  rotate: 45deg;
+}
+
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.28s ease,
+      content-visibility 0.28s allow-discrete;
+  }
+
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-marker,
+  .faq-item::details-content {
+    transition: none;
+  }
+}
+
+/* ── Footer scene ────────────────────────────────────────────────────────────
+   Bookends the page against the hero. It declares its own `--rain-scene`
+   timeline, so the `.rain-parallax` inside it resolves to this element rather
+   than reaching back up to the hero.
+   ------------------------------------------------------------------------- */
+
+.footer-scene {
+  /* Where the scene emerges from the page above — matches the grid section. */
+  --rain-fade-from: #fafafa;
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(
+    to bottom var(--in-oklab),
+    #0a1420 0%,
+    #060c15 55%,
+    #04070c 100%
+  );
+  view-timeline: --rain-scene;
+}
+
+@media (prefers-color-scheme: dark) {
+  .footer-scene {
+    --rain-fade-from: #000000;
+  }
+}
+
+/* Dimmed, so the footer echoes the hero instead of competing with it. */
+.footer-scene .rain-layer {
+  opacity: 0.5;
+}
+
+/* Mirror of `.rain-mist`, fading down out of the page above. */
+.rain-mist--top {
+  top: 0;
+  bottom: auto;
+  height: 38%;
+  background: linear-gradient(
+    to bottom var(--in-oklab),
+    var(--rain-fade-from) 0%,
+    color-mix(in oklab, var(--rain-fade-from), transparent 55%) 42%,
+    transparent 100%
+  );
+}
